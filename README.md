@@ -42,6 +42,45 @@
 - 對資料庫進行正規化
 - 深化對 Django ORM 的掌握
 
+## 系統設計
+
+### 架構
+
+```
+瀏覽器（CoolAdmin 版型 + Chart.js 圖表）
+   │  頁面請求／AJAX
+   ▼
+Django views（finalapp）── 以 ORM 的 Sum、Count、annotate 彙整指標
+   │
+   ▼
+SQLite（客戶、銷售、進貨、分店、業務員、損益、滿意度等資料表）
+```
+
+指標都在後端以 Django ORM 彙整後交給模板，前端只負責用 Chart.js 畫圖；業務員頁面切換人員時以 AJAX 呼叫 `get-salesperson-data` 取得 JSON，不必重新載入整頁。
+
+### 儀表板
+
+| 網址 | 儀表板 | 主要內容 |
+|------|--------|----------|
+| `/index/` | 公司總覽 | 3～6 月本期與去年同期銷售額比較、整體目標與達成 |
+| `/branch/<分店代號>/` | 分店 | 各業務員業績、分店目標達成率、新舊客戶、2022 與 2023 年損益比較 |
+| `/customer/<分店代號>/` | 客戶 | 當月新客數、最常見需求與得知管道、年齡分布、各品牌與機型銷售 |
+| `/c2stage/<分店代號>/<需求>` | 客群細分 | 指定需求客群的性別與職業分布 |
+| `/salesindex/` | 業務員 | 業績、達成率、最常售出的機型類型（經濟實惠／實用按摩／高級豪華） |
+| `/chair/` | 商品 | 品牌（FUJI、HY、Tokuyo、OSIM）銷售占比、機型排行、品牌滿意度，並可登錄進貨 |
+| `/test/` | 滿意度調查 | 填寫品牌滿意度，結果彙整到商品儀表板 |
+
+分店代號：`B001` 中壢中原店、`B002` 中壢中大店、`B003` 中壢中北店、`B004` 中壢原大店。
+
+### 資料模型
+
+| 類別 | Model |
+|------|-------|
+| 客戶與銷售 | `customer`、`SalesDetail`、`Coupon`、`CouponUsage`、`Satisfaction` |
+| 商品與庫存 | `MassageChair`、`purchase`（進貨）、`EXM` |
+| 分店與人員 | `Branch`、`Salesperson`、`SalesTarget`、`KPI`、`Attendance` |
+| 財務 | `profit`（各分店每月損益） |
+
 ## 專案結構
 
 ```
@@ -73,10 +112,10 @@ SE_Project/
 pip install -r requirements.txt
 cd src
 python manage.py migrate
-python manage.py createsuperuser   # 建立後台帳號，用來補資料
+python manage.py createsuperuser   # 建立後台帳號
 python manage.py runserver
 ```
 
 - 首頁：<http://127.0.0.1:8000/index/>
 - 後台：<http://127.0.0.1:8000/admin/>
-- `migrate` 只會建立部分預設資料；分店（Branch）、損益（profit）、客戶分店代號等需在後台補齊，否則「分店」與「客戶」儀表板（`/branch/B001/`、`/customer/B001/`）會因查無資料而出錯。
+- `migrate` 會一併建立客戶、進貨、銷售明細與按摩椅的預設資料；分店（Branch）、損益（profit）與客戶的分店代號請在後台新增，「分店」與「客戶」儀表板（如 `/branch/B001/`、`/customer/B001/`）會依這些資料顯示。
