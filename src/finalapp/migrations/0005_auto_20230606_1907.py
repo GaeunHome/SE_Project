@@ -100,7 +100,8 @@ def create_default_data(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('finalapp', '0001_initial'),
+        # 資料會用到 0003、0004 建立的資料表與欄位；原本只依賴 0001，全新資料庫 migrate 時會找不到 purchase 等模型
+        ('finalapp', '0004_attendance_branch_coupon_couponusage_kpi_salesperson_and_more'),
     ]
 
     operations = [

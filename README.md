@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3-3776AB)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-Framework-092E20)](https://www.djangoproject.com/)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3)](https://getbootstrap.com/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-4.1-7952B3)](https://getbootstrap.com/)
 
 以一個按摩椅公司為案例進行需求分析，設計營運儀表板，涵蓋庫存管理、員工績效、銷售數據等。
 
@@ -46,23 +46,23 @@
 
 ```
 SE_Project/
-├── manage.py               # Django 管理指令
-├── final/                  # Django 專案設定
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── finalapp/               # 主要 App
-│   ├── admin.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── views.py
-│   ├── urls.py
-│   └── migrations/
-├── static/                 # 靜態資源
-│   ├── css/
-│   ├── js/
-│   └── images/
-├── templates/              # 模板
+├── src/
+│   ├── manage.py           # Django 管理指令
+│   ├── final/              # Django 專案設定
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── finalapp/           # 主要 App
+│   │   ├── admin.py
+│   │   ├── forms.py
+│   │   ├── models.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   └── migrations/     # 含 0005 預設資料（客戶、進貨、銷售明細、按摩椅）
+│   ├── static/             # 靜態資源（CoolAdmin 版型、Bootstrap 4.1、Chart.js 等）
+│   └── templates/          # 模板
+├── requirements.txt
+├── .gitattributes
 ├── .gitignore
 └── README.md
 ```
@@ -70,7 +70,13 @@ SE_Project/
 ## 快速開始
 
 ```bash
-pip install django
+pip install -r requirements.txt
+cd src
 python manage.py migrate
+python manage.py createsuperuser   # 建立後台帳號，用來補資料
 python manage.py runserver
 ```
+
+- 首頁：<http://127.0.0.1:8000/index/>
+- 後台：<http://127.0.0.1:8000/admin/>
+- `migrate` 只會建立部分預設資料；分店（Branch）、損益（profit）、客戶分店代號等需在後台補齊，否則「分店」與「客戶」儀表板（`/branch/B001/`、`/customer/B001/`）會因查無資料而出錯。
