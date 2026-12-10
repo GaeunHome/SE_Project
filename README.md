@@ -56,7 +56,7 @@ Django views（finalapp）── 以 ORM 的 Sum、Count、annotate 彙整指標
 SQLite（客戶、銷售、進貨、分店、業務員、損益、滿意度等資料表）
 ```
 
-指標都在後端以 Django ORM 彙整後交給模板，前端只負責用 Chart.js 畫圖；業務員頁面切換人員時以 AJAX 呼叫 `get-salesperson-data` 取得 JSON，不必重新載入整頁。
+指標都在後端以 Django ORM 彙整後交給模板，前端只負責用 Chart.js 畫圖；業務員頁面在 `/salesindex/` 選擇人員後會整頁跳到 `/salesindex/sales.html?salesperson=<姓名>`，新頁面載入後再以 AJAX 呼叫 `get-salesperson-data` 取得該人員的 JSON 畫圖。
 
 ### 儀表板
 
@@ -66,7 +66,8 @@ SQLite（客戶、銷售、進貨、分店、業務員、損益、滿意度等�
 | `/branch/<分店代號>/` | 分店 | 各業務員業績、分店目標達成率、新舊客戶、2022 與 2023 年損益比較 |
 | `/customer/<分店代號>/` | 客戶 | 當月新客數、最常見需求與得知管道、年齡分布、各品牌與機型銷售 |
 | `/c2stage/<分店代號>/<需求>` | 客群細分 | 指定需求客群的性別與職業分布 |
-| `/salesindex/` | 業務員 | 業績、達成率、最常售出的機型類型（經濟實惠／實用按摩／高級豪華） |
+| `/salesindex/` | 業務員（選擇人員） | 下拉選單選擇業務員，選完跳到下一列的頁面 |
+| `/salesindex/sales.html?salesperson=<姓名>` | 業務員 | 業績、達成率、最常售出的機型類型（經濟實惠／實用按摩／高級豪華） |
 | `/chair/` | 商品 | 品牌（FUJI、HY、Tokuyo、OSIM）銷售占比、機型排行、品牌滿意度，並可登錄進貨 |
 | `/test/` | 滿意度調查 | 填寫品牌滿意度，結果彙整到商品儀表板 |
 
@@ -118,4 +119,9 @@ python manage.py runserver
 
 - 首頁：<http://127.0.0.1:8000/index/>
 - 後台：<http://127.0.0.1:8000/admin/>
-- `migrate` 會一併建立客戶、進貨、銷售明細與按摩椅的預設資料；分店（Branch）、損益（profit）與客戶的分店代號請在後台新增，「分店」與「客戶」儀表板（如 `/branch/B001/`、`/customer/B001/`）會依這些資料顯示。
+- `migrate` 會一併建立客戶、進貨、銷售明細與按摩椅的預設資料，但不會建立業務員（Salesperson）、分店（Branch）與損益（profit），這些與客戶的分店代號請在後台新增，否則對應的儀表板會出錯：
+  - 業務員：「業務員」儀表板的下拉選單列出所有 Salesperson，`/salesindex/sales.html` 與 `get-salesperson-data` 依姓名（`SName`）查詢。
+  - 分店：「分店」儀表板（如 `/branch/B001/`）只讀取 `SMON` 為 `5` 的 Branch 資料，每個分店至少要有一筆 5 月的資料。
+  - 損益：「分店」儀表板比較 2022 與 2023 年的損益，每個分店兩年的 profit 都要有。
+  - 客戶：「客戶」儀表板（如 `/customer/B001/`）依客戶的分店代號（`BID`）彙整，預設客戶沒有分店代號，要先補上。
+- `src/final/settings.py` 是開發用設定：`SECRET_KEY` 會先讀環境變數 `DJANGO_SECRET_KEY`，沒有設定才用內建的開發用值。部署到正式環境時要設定 `DJANGO_SECRET_KEY`，並把 `DEBUG` 改成 `False`、`ALLOWED_HOSTS` 改成實際的網域。
